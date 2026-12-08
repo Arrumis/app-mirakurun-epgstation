@@ -106,3 +106,10 @@ docker compose --env-file .env.local -f compose.yaml -f compose.hardware.pxw3u4.
 既定のDBイメージをMariaDB 11.4系に変更しました。既存の10.5系環境は、バックアップから別の保存先へ復元し、アプリの互換性を確認してから切り替えてください。旧DBの保存先へ予告なく新イメージを接続しないでください。管理ポートは他のPCからアクセスできる公開に戻しました。デバッグポートの公開廃止は維持しています。
 
 既存の `.env.local` に `EPG_DB_IMAGE` がなければ起動を拒否します。移行前の既存環境では `mariadb:10.5` を明示して維持し、復元テスト後に `mariadb:11.4` と検証済みの新しい保存先を指定してください。
+
+録画の拡張子を指定する場合は、初回起動前に `.env.local` へ
+`EPGSTATION_RECORDED_FILE_EXTENSION=.ts` のように設定します。
+既存環境では、保存済みの EPGStation 設定ファイルが引き続き使われます。
+
+ホストごとのデバイス割り当ては `compose.override.yaml` に置くこともできます。
+その場合は標準の `docker compose --env-file .env.local ...` で読み込まれます。

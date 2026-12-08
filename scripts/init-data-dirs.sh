@@ -235,6 +235,7 @@ apply_mirakurun_server_overrides() {
 
 render_epgstation_config() {
   local dst="${EPGSTATION_CONF_DIR}/config.yml"
+  local recorded_extension="${EPGSTATION_RECORDED_FILE_EXTENSION:-.m2ts}"
   local db_host
   local db_port
   local db_user
@@ -258,8 +259,13 @@ render_epgstation_config() {
       exit 1
       ;;
   esac
+  if [[ ! "${recorded_extension}" =~ ^\.[a-zA-Z0-9]+$ ]]; then
+    echo "EPGSTATION_RECORDED_FILE_EXTENSION は .ts のように指定してください。" >&2
+    exit 1
+  fi
   copy_if_missing "./epgstation/config/config.yml.template" "${dst}"
   sed -i \
+    -e "s|^recordedFileExtension: .*|recordedFileExtension: ${recorded_extension}|" \
     -e "s|^mirakurunPath: .*|mirakurunPath: ${mirakurun_url}|" \
     -e "0,/^    host: /s|^    host: .*|    host: ${db_host}|" \
     -e "0,/^    port: /s|^    port: .*|    port: ${db_port}|" \
