@@ -37,10 +37,15 @@ TS の表示サイズと縦横比を維持し、`bwdif` のフィールド単位
 
 ## 使い方
 
+次の手順は新規DBを使う場合です。`.env.local` で保存先とチューナーの設定を済ませてから
+認証情報を生成します。既存DBを使う場合は従来の認証情報を引き継ぎます。
+
 通常の DVB 系チューナーを使う場合:
 
 ```bash
 cp .env.example .env.local
+vim .env.local
+python3 scripts/init-secrets.py
 ./scripts/prepare-host.sh
 ./scripts/init-data-dirs.sh
 docker compose --env-file .env.local -f compose.yaml -f compose.hardware.example.yaml up -d
@@ -50,6 +55,8 @@ PX-W3U4 を使う場合:
 
 ```bash
 cp .env.example .env.local
+vim .env.local
+python3 scripts/init-secrets.py
 ./scripts/prepare-host.sh
 ./scripts/init-data-dirs.sh
 docker compose --env-file .env.local -f compose.yaml -f compose.hardware.pxw3u4.example.yaml up -d --build
@@ -61,7 +68,7 @@ docker compose --env-file .env.local -f compose.yaml -f compose.hardware.pxw3u4.
 
 - `HOST_DATA_DIR`: Mirakurun、EPGStation、データベース設定を置く場所です。
 - `RECORDED_DIR`: 録画ファイルを置く場所です。大容量ディスクを指定します。
-- `EPG_DB_PASSWORD` と `EPG_DB_ROOT_PASSWORD`: データベースのパスワードです。必ず変更します。
+- `EPG_DB_PASSWORD` と `EPG_DB_ROOT_PASSWORD`: 新規導入時は初期設定スクリプトで生成します。既存DBを接続する場合は保存先と認証情報をそろえます。
 - `LEGACY_MIRAKURUN_CONF_DIR`: 旧環境の `server.yml`、`channels.yml`、`tuners.yml` を引き継ぐときだけ指定します。
 - `APP_MIRAKURUN_EPGSTATION__...`: 親リポジトリからまとめて設定するときに使います。
 
@@ -101,9 +108,9 @@ docker compose --env-file .env.local -f compose.yaml -f compose.hardware.pxw3u4.
 
 既存DBがある場合、初期値の自動変更は拒否します。バックアップ後、DB内の認証情報とアプリの接続設定を整合させて変更してください。環境変数の変更だけでは既存DBのパスワードは変わりません。認証情報をGitやログへ保存しないでください。
 
-## 安全な運用への変更
+## DBの移行と端末固有の設定
 
-既定のDBイメージをMariaDB 11.4系に変更しました。既存の10.5系環境は、バックアップから別の保存先へ復元し、アプリの互換性を確認してから切り替えてください。旧DBの保存先へ予告なく新イメージを接続しないでください。管理ポートは他のPCからアクセスできる公開に戻しました。デバッグポートの公開廃止は維持しています。
+既定のDBイメージをMariaDB 11.4系に変更しました。既存の10.5系環境は、バックアップから別の保存先へ復元し、アプリの互換性を確認してから切り替えてください。旧DBの保存先へ予告なく新イメージを接続しないでください。Compose の既定では Mirakurun の 40772 番と EPGStation の 8888・8889 番をホストに公開します。
 
 既存の `.env.local` に `EPG_DB_IMAGE` がなければ起動を拒否します。移行前の既存環境では `mariadb:10.5` を明示して維持し、復元テスト後に `mariadb:11.4` と検証済みの新しい保存先を指定してください。
 
